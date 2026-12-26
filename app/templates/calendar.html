@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Calendário{% endblock %}
+{% block content %}<div class="head"><h1>Calendário</h1><a class="btn primary" href="/posts/new">Novo agendamento</a></div>
+<div id="cal">{% include "components/calendar_body.html" %}</div>{% endblock %}

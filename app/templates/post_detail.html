@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% import "components/macros.html" as m %}{% block title %}{{ m.name(post) }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ m.name(post) }}</h1><a class="btn" href="/queue">Ver fila</a></div>
+<div class="editor">
+  <div class="card preview"><video controls playsinline preload="metadata" src="/videos/{{ post.video_id }}/file"></video><a class="btn" href="/videos/{{ post.video_id }}/file?download=1">Baixar vídeo</a></div>
+  <div class="fields">
+    <div hx-get="/posts/{{ post.id }}" hx-trigger="every 15s">{% include "components/post_status.html" %}</div>
+    <section class="card"><h2>Legenda</h2><p class="caption" id="caption-text">{{ post.caption or 'Sem legenda' }}</p>{% if post.caption %}<button class="btn small" data-copy="caption-text">Copiar legenda</button>{% endif %}</section>
+    <section class="card"><h2>Repetir em outra data</h2><form class="row end" method="post" action="/posts/{{ post.id }}/repeat"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label>Data <input type="date" name="day" required></label><label>Horário <input type="time" name="hour" required></label><button class="btn">Criar cópia</button></form></section>
+  </div>
+</div>
+{% endblock %}

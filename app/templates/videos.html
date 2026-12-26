@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% import "components/macros.html" as m %}{% block title %}Vídeos{% endblock %}
+{% block content %}
+<div class="head"><h1>Vídeos</h1><a class="btn primary" href="/videos/upload">Enviar vídeo</a></div>
+{% if videos %}<ul class="grid">{% for v in videos %}
+<li class="card vid">
+  <a href="/videos/{{ v.id }}/file" target="_blank" rel="noopener" aria-label="Assistir {{ v.filename }}">{{ m.thumb(v, 'full') }}</a>
+  <strong title="{{ v.filename }}">{{ v.filename }}</strong>
+  <small>{{ v.duration|clock }} · {{ v.width }}×{{ v.height }} · {{ v.codec|upper }} · {{ '%g'|format(v.fps) }} fps · {{ v.file_size|filesize }}</small>
+  {% if v.validation_issues %}<small class="bad">Só modo manual: {{ v.validation_issues|join(' ') }}</small>{% endif %}
+  <div class="row"><a class="btn small" href="/posts/new?video_id={{ v.id }}">Agendar</a><a class="btn small" href="/videos/{{ v.id }}/file?download=1">Baixar</a>
+  <form method="post" action="/videos/{{ v.id }}/delete" data-confirm="Excluir este vídeo? Não há como desfazer."><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small danger">Excluir</button></form></div>
+</li>{% endfor %}</ul>
+{% else %}<div class="empty"><h2>Nenhum vídeo ainda</h2><p>Envie um MP4, MOV ou WebM para começar.</p></div>{% endif %}
+{% endblock %}

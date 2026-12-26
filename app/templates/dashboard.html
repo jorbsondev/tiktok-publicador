@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head"><h1>Painel</h1><div class="row"><a class="btn" href="/videos/upload">Enviar vídeo</a><a class="btn primary" href="/posts/new">Novo agendamento</a></div></div>
+<div hx-get="/" hx-trigger="every 30s">{% include "components/dashboard_body.html" %}</div>
+{% endblock %}

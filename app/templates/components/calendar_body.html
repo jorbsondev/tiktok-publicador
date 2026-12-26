@@ -1,0 +1,17 @@
+{% import "components/macros.html" as m %}
+{% macro nav(v_, d, label, cls='') %}<a class="btn small {{ cls }}" href="/calendar?view={{ v_ }}&day={{ d }}" hx-get="/calendar?view={{ v_ }}&day={{ d }}" hx-target="#cal" hx-push-url="true" {% if v_ == view and cls == 'tab' %}aria-current="true"{% endif %}>{{ label }}</a>{% endmacro %}
+<div class="row between calnav">
+  <div class="row">{{ nav(view, previous, 'Anterior') }}{{ nav(view, today, 'Hoje') }}{{ nav(view, following, 'Próximo') }}</div>
+  <h2>{{ title }}</h2>
+  <div class="row">{{ nav('month', current, 'Mês', 'tab') }}{{ nav('week', current, 'Semana', 'tab') }}{{ nav('day', current, 'Dia', 'tab') }}</div>
+</div>
+<div class="cal {{ view }}">
+{% if view == 'month' %}{% for w in weekdays %}<div class="wd">{{ w }}</div>{% endfor %}{% endif %}
+{% for d in days %}
+<div class="cell {{ 'other' if view == 'month' and d.month != current.month }} {{ 'today' if d == today }}">
+  <div class="row between"><a class="num" href="/calendar?view=day&day={{ d }}" hx-get="/calendar?view=day&day={{ d }}" hx-target="#cal" hx-push-url="true">{% if view != 'month' %}{{ weekdays[d.weekday()] }} {% endif %}{{ d.day }}</a>
+  {% if d >= today %}<a class="add" href="/posts/new?day={{ d }}" aria-label="Agendar em {{ d.strftime('%d/%m') }}">+</a>{% endif %}</div>
+  {% for p in events.get(d, []) %}<a class="ev ev-{{ 'MANUAL_DONE' if p.manual_done_at else p.status }}" href="/posts/{{ p.id }}" title="{{ STATUS[p.status] }}">{{ m.thumb(p.video, 'mini') }}<span><b>{{ local(p.scheduled_at, '%H:%M') }}</b> {{ m.name(p) }}{% if view != 'month' %}<br>{{ m.status(p) }}{% endif %}</span></a>{% endfor %}
+</div>{% endfor %}
+</div>
+<ul class="legend">{% for s in ['SCHEDULED', 'PROCESSING', 'PUBLISHED', 'UPLOADED_TO_INBOX', 'MANUAL_ACTION_REQUIRED', 'RETRY_PENDING', 'FAILED', 'DRAFT'] %}<li><span class="st st-{{ s }}">{{ STATUS[s] }}</span></li>{% endfor %}</ul>

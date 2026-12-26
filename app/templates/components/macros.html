@@ -1,0 +1,14 @@
+{% macro status(post) -%}
+{% if post.manual_done_at %}<span class="st st-MANUAL_DONE">Publicado por você</span>
+{% elif post.outcome_unknown %}<span class="st st-FAILED">Resultado desconhecido</span>
+{% else %}<span class="st st-{{ post.status }}">{{ STATUS[post.status] }}</span>{% endif %}
+{%- endmacro %}
+{% macro thumb(video, cls='') -%}
+{% if video.thumbnail_path %}<img class="thumb {{ cls }}" src="/videos/{{ video.id }}/thumb" alt="" loading="lazy">{% else %}<span class="thumb {{ cls }}"></span>{% endif %}
+{%- endmacro %}
+{% macro act(post, action, label, csrf, cls='', confirm='', back='') -%}
+<form method="post" action="/posts/{{ post.id }}/{{ action }}" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>
+<input type="hidden" name="csrf_token" value="{{ csrf }}">{% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
+<button class="btn {{ cls }}">{{ label }}</button></form>
+{%- endmacro %}
+{% macro name(post) %}{{ post.title or post.video.filename }}{% endmacro %}

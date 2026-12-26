@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"selfRequestsOnly":true,"historyCacheSize":0}'>
+  <title>{% block title %}Painel{% endblock %} · TikTok Publisher</title>
+  <link rel="icon" href="/static/images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/htmx.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+{% if username is defined %}
+{% set path = request.url.path %}
+<header class="side">
+  <a class="brand" href="/"><img src="/static/images/icon.svg" alt="" width="28" height="28"> Publisher</a>
+  <nav aria-label="Principal">
+    {% for href, label in [('/', 'Painel'), ('/queue', 'Fila'), ('/calendar', 'Calendário'), ('/videos', 'Vídeos'), ('/history', 'Histórico'), ('/settings', 'Configurações')] %}
+    <a href="{{ href }}" {% if path == href or (href != '/' and path.startswith(href)) or (href == '/queue' and path.startswith('/posts')) %}aria-current="page"{% endif %}>{{ label }}{% if href == '/' and alert_count %} <span class="count" title="Alertas pendentes">{{ alert_count }}</span>{% endif %}</a>
+    {% endfor %}
+  </nav>
+  <form method="post" action="/logout" class="who">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <span>{{ username }}</span><button class="link">Sair</button>
+  </form>
+</header>
+{% endif %}
+<main id="main">
+  {% if flash %}<p class="notice {{ flash.kind }}" role="status">{{ flash.text }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

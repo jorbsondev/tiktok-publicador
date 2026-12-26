@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}{{ 'Editar' if post else 'Novo agendamento' }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ 'Editar publicação' if post else 'Novo agendamento' }}</h1></div>
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+{% if not videos %}<div class="empty"><h2>Envie um vídeo primeiro</h2><a class="btn primary" href="/videos/upload">Enviar vídeo</a></div>{% else %}
+<form class="editor" id="post-form" method="post" action="/posts{{ '/' ~ post.id if post else '' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="card preview"><video id="form-player" controls playsinline preload="metadata" {% if v.video_id %}src="/videos/{{ v.video_id }}/file"{% endif %}></video>
+    <label>Vídeo <select name="video_id" id="video-select" required><option value="">Escolha um vídeo</option>{% for x in videos %}<option value="{{ x.id }}" {% if x.id|string == v.video_id %}selected{% endif %}>{{ x.filename }} ({{ x.duration|clock }})</option>{% endfor %}</select></label></div>
+  <div class="fields">
+    <section class="card">
+      <label>Título interno <input name="title" maxlength="200" value="{{ v.title or '' }}"><small>Só para você se organizar. Não vai para o TikTok.</small></label>
+      <label>Legenda <textarea name="caption" id="caption" rows="5" data-max="{{ caption_max }}">{{ v.caption or '' }}</textarea><small>Inclua #hashtags e @menções separadas por espaço. <span id="caption-count"></span></small></label>
+      <p id="tags" class="tags" aria-live="polite"></p>
+      <div class="two"><label>Data <input type="date" name="day" value="{{ v.day or '' }}"></label><label>Horário <input type="time" name="hour" value="{{ v.hour or '' }}"></label></div>
+      <small class="muted">Fuso: {{ tz }}</small>
+    </section>
+    <fieldset class="card modes"><legend>Como publicar</legend>
+      {% for m_, text in [('MANUAL', 'Você recebe um lembrete no painel e publica pelo aplicativo.'), ('DRAFT_UPLOAD', 'O vídeo chega à sua caixa de entrada do TikTok e você conclui por lá.'), ('DIRECT_POST', 'O sistema publica no horário, com as opções escolhidas aqui.')] %}
+      <label class="mode"><input type="radio" name="publishing_mode" value="{{ m_ }}" {% if m_ == mode %}checked{% endif %} hx-get="/posts/options" hx-target="#mode-panel" hx-trigger="change"><span><b>{{ MODES[m_] }}</b><small>{{ text }}</small>{% if not caps[m_].available %}<small class="bad">{{ caps[m_].reason }}</small>{% endif %}</span></label>
+      {% endfor %}
+    </fieldset>
+    <div id="mode-panel">{% include "components/mode_panel.html" %}</div>
+    <div class="row"><button class="btn primary" name="action" value="schedule" id="schedule">Agendar</button><button class="btn" name="action" value="draft">Salvar rascunho</button></div>
+  </div>
+</form>{% endif %}
+{% endblock %}

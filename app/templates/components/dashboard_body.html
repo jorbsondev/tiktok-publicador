@@ -1,0 +1,29 @@
+{% import "components/macros.html" as m %}
+{% if d.alerts %}
+<section class="card alerts" aria-label="Alertas"><h2>Precisa de você</h2>
+<ul class="list">{% for p in d.alerts %}<li><a href="/posts/{{ p.id }}">{{ m.name(p) }}</a> {{ m.status(p) }}<small>{{ p.last_error or 'Aguardando ação.' }}</small></li>{% endfor %}</ul></section>
+{% endif %}
+<div class="dash">
+  <section class="card next"><h2>Próxima publicação</h2>
+  {% if d.next_post %}{% set p = d.next_post %}
+    <a class="nextlink" href="/posts/{{ p.id }}">{{ m.thumb(p.video, 'big') }}<span><b class="time">{{ local(p.scheduled_at, '%H:%M') }}</b><span>{{ local(p.scheduled_at, '%d/%m/%Y') }}</span><strong>{{ m.name(p) }}</strong><small>{{ MODES[p.publishing_mode] }}</small></span></a>
+  {% else %}<p class="muted">Nada agendado. <a href="/posts/new">Agendar um vídeo</a></p>{% endif %}
+  </section>
+  <section class="card"><h2>Conteúdo</h2>
+    <dl class="figures">
+      <div><dt>Vídeos</dt><dd><a href="/videos">{{ d.videos }}</a></dd></div>
+      <div><dt>Na fila</dt><dd><a href="/queue">{{ d.queued }}</a></dd></div>
+      <div><dt>Publicados</dt><dd><a href="/history?status=PUBLISHED">{{ d.published }}</a></dd></div>
+      <div><dt>Rascunhos enviados</dt><dd><a href="/history?group=drafts">{{ d.inbox }}</a></dd></div>
+      <div><dt>Falhas</dt><dd><a href="/history?group=failures">{{ d.failed }}</a></dd></div>
+    </dl></section>
+  <section class="card"><h2>Sistema</h2>
+    <ul class="list health">
+      <li><i class="dot {{ 'on' if account and account.connection_status == 'CONNECTED' else 'off' }}"></i><b>TikTok</b><small>{% if not account %}Nenhuma conta conectada{% elif account.connection_status == 'CONNECTED' %}{{ account.nickname or account.username or 'Conectado' }}{% else %}Autorização expirada{% endif %}</small></li>
+      <li><i class="dot {{ 'on' if scheduler.running and not scheduler.error else 'off' }}"></i><b>Agendador</b><small>{% if scheduler.error %}{{ scheduler.error }}{% elif scheduler.running %}Ativo, visto às {{ local(scheduler.last_seen, '%H:%M:%S') }}{% elif scheduler.last_seen %}Parado desde {{ local(scheduler.last_seen) }}{% else %}Nunca iniciado{% endif %}</small></li>
+      <li><i class="dot {{ 'on' if storage.ok else 'off' }}"></i><b>Armazenamento</b><small>{{ storage.detail }}</small></li>
+    </ul></section>
+  <section class="card wide"><h2>Últimas operações</h2>
+  {% if d.recent %}<ul class="list">{% for l in d.recent %}<li><time>{{ local(l.created_at, '%d/%m %H:%M') }}</time> <a href="/posts/{{ l.post_id }}">{{ l.post.title or 'Publicação' }}</a><small>{{ l.message }}</small></li>{% endfor %}</ul>
+  {% else %}<p class="muted">As operações aparecem aqui depois do primeiro agendamento.</p>{% endif %}</section>
+</div>

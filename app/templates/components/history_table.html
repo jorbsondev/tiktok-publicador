@@ -1,0 +1,8 @@
+{% import "components/macros.html" as m %}
+{% if posts %}<div class="scroll"><table><thead><tr><th>Conteúdo</th><th>Agendada</th><th>Efetiva</th><th>Modo</th><th>Estado</th><th>Tentativas</th><th>Publish ID</th></tr></thead><tbody>
+{% for p in posts %}<tr><td><a class="cellpost" href="/posts/{{ p.id }}">{{ m.thumb(p.video, 'mini') }}<span><b>{{ m.name(p) }}</b><small class="cap">{{ p.caption }}</small></span></a></td>
+<td>{{ local(p.scheduled_at) }}</td><td>{{ local(p.published_at or p.manual_done_at) }}</td><td>{{ MODES[p.publishing_mode] }}</td>
+<td>{{ m.status(p) }}{% if p.last_error %}<small class="err">{{ p.last_error }}</small>{% endif %}</td><td>{{ p.attempts }}</td><td><code>{{ p.publish_id or '—' }}</code></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="row">{% if f.page > 1 %}<a class="btn small" href="/history?{{ base }}&page={{ f.page - 1 }}">Mais recentes</a>{% endif %}{% if more %}<a class="btn small" href="/history?{{ base }}&page={{ f.page + 1 }}">Mais antigas</a>{% endif %}</div>
+{% else %}<div class="empty"><h2>Nada encontrado</h2><p>Ajuste os filtros ou agende a primeira publicação.</p></div>{% endif %}

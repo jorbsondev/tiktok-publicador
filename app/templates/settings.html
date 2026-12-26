@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Configurações{% endblock %}
+{% block content %}<div class="head"><h1>Configurações</h1></div>
+<div class="dash two-col">
+<section class="card"><h2>Conta do TikTok</h2>
+{% if account %}
+  <div class="creator">{% if account.avatar_url %}<img src="{{ account.avatar_url }}" alt="" referrerpolicy="no-referrer">{% endif %}<span><b>{{ account.nickname or 'Apelido não informado' }}</b>{% if account.username %}<small>@{{ account.username }}</small>{% endif %}</span></div>
+  <dl class="meta"><dt>Conexão</dt><dd>{{ 'Conectada' if account.connection_status == 'CONNECTED' else 'Autorização expirada' }}</dd>
+  <dt>Permissões</dt><dd>{{ account.scope_list|join(', ') or '—' }}</dd>
+  <dt>Token de acesso até</dt><dd>{{ local(account.access_token_expires_at) }} <small>renovado automaticamente</small></dd>
+  <dt>Autorização até</dt><dd>{{ local(account.refresh_token_expires_at) }}</dd></dl>
+  <div class="row">{% if account.connection_status == 'CONNECTED' %}<form method="post" action="/settings/tiktok/verify"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn">Verificar conexão</button></form>{% endif %}
+  <a class="btn" href="/oauth/tiktok/start">Conectar novamente</a>
+  <form method="post" action="/settings/tiktok/disconnect" data-confirm="Desconectar a conta? Os envios agendados vão pedir sua ação."><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn danger">Desconectar</button></form></div>
+{% elif s.oauth_configured %}<p>Nenhuma conta conectada. A autorização acontece no site do TikTok; sua senha nunca passa por aqui.</p><a class="btn primary" href="/oauth/tiktok/start">Conectar conta</a>
+{% else %}<p>Falta configurar as credenciais do aplicativo TikTok no servidor (<code>TIKTOK_CLIENT_KEY</code>, <code>TIKTOK_CLIENT_SECRET</code> e <code>TIKTOK_REDIRECT_URI</code>). Enquanto isso, use o modo manual.</p>{% endif %}
+</section>
+<section class="card"><h2>Modos de publicação</h2><ul class="list health">
+{% for k, c in caps.items() %}<li><i class="dot {{ 'on' if c.available else 'off' }}"></i><b>{{ MODES[k] }}</b><small>{{ 'Disponível' if c.available else c.reason }}</small></li>{% endfor %}</ul>
+<dl class="meta"><dt>Auditoria do aplicativo</dt><dd>{{ 'Informada como aprovada no servidor' if s.tiktok_app_audited else 'Não aprovada: só “Somente eu”, em conta privada' }}</dd>
+<dt>Transferência</dt><dd>{{ s.transfer_method }}</dd><dt>Ambiente</dt><dd>{{ 'Produção' if s.is_production else 'Desenvolvimento' }}</dd></dl></section>
+<section class="card"><h2>Preferências</h2><form method="post" action="/settings/preferences"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Fuso horário <input name="timezone" value="{{ tz }}" required><small>Nome IANA, como America/Bahia. Os agendamentos existentes mantêm o mesmo instante.</small></label>
+<label>Limite de upload (MB) <input type="number" name="upload_max_mb" min="1" max="{{ s.upload_max_size_mb }}" value="{{ upload_limit }}" required><small>Máximo permitido pelo servidor: {{ s.upload_max_size_mb }} MB.</small></label>
+<button class="btn primary">Salvar</button></form></section>
+</div>{% endblock %}

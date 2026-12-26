@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Histórico{% endblock %}
+{% block content %}<div class="head"><h1>Histórico</h1></div>
+<form class="card row end" action="/history" hx-get="/history" hx-target="#hist" hx-trigger="change, submit" hx-push-url="true">
+  <label>De <input type="date" name="start" value="{{ f.start or '' }}"></label><label>Até <input type="date" name="end" value="{{ f.end or '' }}"></label>
+  <label>Estado <select name="status"><option value="">Todos</option>{% for k, l in STATUS.items() %}<option value="{{ k }}" {% if f.status == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label>Tipo <select name="group"><option value="">Todos</option>{% for k, l in groups.items() %}<option value="{{ k }}" {% if f.group == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <a class="btn" href="/history">Limpar</a>
+</form>
+<div id="hist">{% include "components/history_table.html" %}</div>{% endblock %}

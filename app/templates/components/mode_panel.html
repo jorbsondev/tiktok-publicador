@@ -1,0 +1,32 @@
+{% if mode != 'MANUAL' %}
+<section class="card" id="api-panel" data-mode="{{ mode }}">
+{% if not cap.available %}<p class="notice error">{{ cap.reason }}</p>
+{% elif mode == 'DIRECT_POST' and not creator %}<p class="notice error">{{ creator_error }}</p>
+{% else %}
+{% if mode == 'DIRECT_POST' %}
+  <div class="creator">{% if creator.avatar_url %}<img src="{{ creator.avatar_url }}" alt="" referrerpolicy="no-referrer">{% endif %}<span>Publicar em <b>{{ creator.nickname or 'conta sem apelido informado' }}</b>{% if creator.username %}<small>@{{ creator.username }}</small>{% endif %}{% if creator.max_video_post_duration_sec %}<small>Vídeos de até {{ creator.max_video_post_duration_sec|clock }} min</small>{% endif %}</span></div>
+  <label>Quem pode ver
+    <select name="privacy_level" id="privacy"><option value="">Escolha uma opção</option>
+    {% for o in creator.privacy_level_options %}{% set why = privacy_blocked(o) %}<option value="{{ o }}" {% if why %}disabled data-locked="1"{% endif %} {% if v.privacy_level == o %}selected{% endif %}>{{ PRIVACY.get(o, o) }}{% if why %} ({{ why }}){% endif %}</option>{% endfor %}</select>
+    <small id="privacy-note" hidden>Conteúdo de marca não pode ter visibilidade privada.</small></label>
+  <fieldset><legend>Permitir</legend><div class="row">
+    {% for key, label, off in [('allow_comment', 'Comentários', creator.comment_disabled), ('allow_duet', 'Duet', creator.duet_disabled), ('allow_stitch', 'Stitch', creator.stitch_disabled)] %}
+    <label class="check {{ 'off' if off }}"><input type="checkbox" name="{{ key }}" value="true" {% if off %}disabled title="Desativado na sua conta do TikTok"{% elif v[key] %}checked{% endif %}> {{ label }}</label>{% endfor %}</div></fieldset>
+  <label class="check"><input type="checkbox" name="is_aigc" value="true" {% if v.is_aigc %}checked{% endif %}> Conteúdo gerado por IA</label>
+  <label class="check"><input type="checkbox" id="disclosure" name="commercial_content_disclosure" value="true" {% if v.commercial_content_disclosure %}checked{% endif %}> Divulgar conteúdo comercial</label>
+  <div id="brands" {% if not v.commercial_content_disclosure %}hidden{% endif %}>
+    <p class="muted">Indique se o conteúdo promove você, um terceiro ou ambos.</p>
+    <label class="check"><input type="checkbox" id="organic" name="brand_organic" value="true" {% if v.brand_organic %}checked{% endif %}> Sua marca <small>Você promove a si mesmo ou o seu negócio.</small></label>
+    <label class="check"><input type="checkbox" id="branded" name="brand_content" value="true" {% if v.brand_content %}checked{% endif %}> Conteúdo de marca <small>Você promove outra marca ou um terceiro.</small></label>
+    <p id="brand-label" class="muted" aria-live="polite"></p>
+  </div>
+  <p id="declaration">Ao publicar, você concorda com a <span id="bc-policy" hidden><a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Política de Conteúdo de Marca</a> e a </span><a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmação de Uso de Música</a> do TikTok.</p>
+  <label class="check"><input type="checkbox" name="consent" value="true" id="consent"> Revisei o vídeo e autorizo o envio e a publicação no TikTok no horário escolhido.</label>
+  <p class="muted">Depois do envio, o TikTok pode levar alguns minutos para exibir o vídeo no perfil.</p>
+{% else %}
+  <p>O TikTok não aceita a legenda junto com o rascunho. Ela fica guardada aqui para você copiar na hora de concluir. A plataforma permite até 5 rascunhos pendentes em 24 horas.</p>
+  <label class="check"><input type="checkbox" name="consent" value="true" id="consent"> Autorizo o envio deste vídeo como rascunho para o TikTok no horário escolhido.</label>
+{% endif %}
+{% endif %}
+</section>
+{% endif %}

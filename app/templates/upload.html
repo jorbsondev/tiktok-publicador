@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Enviar vídeo{% endblock %}
+{% block content %}
+<div class="head"><h1>Enviar vídeo</h1></div>
+<div class="card" id="uploader" data-csrf="{{ csrf }}" data-limit="{{ limit_mb }}">
+  <label class="drop" id="drop"><input type="file" id="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
+    <strong>Arraste o vídeo ou escolha um arquivo</strong><span>MP4 com H.264 é o formato recomendado. Até {{ limit_mb }} MB.</span></label>
+  <div id="preview" hidden>
+    <video id="player" controls muted playsinline></video>
+    <div><p id="fname"></p><progress id="bar" max="100" value="0" aria-label="Progresso do envio"></progress><p id="state" role="status"></p>
+    <dl class="meta" id="meta" hidden></dl>
+    <ul id="issues" class="bad"></ul>
+    <div class="row"><button class="btn primary" id="send">Enviar</button><button class="btn" id="abort" hidden>Interromper</button><a class="btn primary" id="go" hidden>Agendar este vídeo</a></div></div>
+  </div>
+</div>
+{% endblock %}

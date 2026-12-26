@@ -1,0 +1,30 @@
+{% import "components/macros.html" as m %}
+<section class="card">
+  <div class="row between"><h2>{{ m.status(post) }}</h2>
+  <div class="row">
+    {% if post.outcome_unknown %}
+      {% if post.publish_id and post.status == 'MANUAL_ACTION_REQUIRED' %}{{ m.act(post, 'check', 'Consultar de novo', csrf) }}{% endif %}
+      {% if post.status == 'MANUAL_ACTION_REQUIRED' %}{{ m.act(post, 'confirm-not-published', 'Conferi: não foi publicado', csrf, '', 'Confirma que conferiu no aplicativo do TikTok e o vídeo não está publicado nem na caixa de entrada?') }}{% endif %}
+    {% else %}
+      {% if post.status == 'MANUAL_ACTION_REQUIRED' and post.publishing_mode == 'MANUAL' and not post.manual_done_at %}{{ m.act(post, 'manual-done', 'Já publiquei', csrf, 'primary') }}{% endif %}
+      {% if post.status == 'FAILED' and post.retry_safe %}{{ m.act(post, 'retry', 'Tentar de novo', csrf, 'primary') }}{% endif %}
+      {% if post.publish_id and post.status in ['PROCESSING', 'PUBLISHING', 'UPLOADED_TO_INBOX'] %}{{ m.act(post, 'check', 'Consultar status', csrf) }}{% endif %}
+      {% if post.status in EDITABLE and not post.manual_done_at %}<a class="btn" href="/posts/{{ post.id }}/edit">Editar</a>{{ m.act(post, 'cancel', 'Cancelar', csrf, 'danger', 'Cancelar esta publicação?') }}{% endif %}
+    {% endif %}
+  </div></div>
+  {% if post.status == 'UPLOADED_TO_INBOX' %}<p class="notice">O vídeo está na sua caixa de entrada do TikTok, mas <b>ainda não foi publicado por aqui</b>. Abra o aplicativo, revise, cole a legenda e conclua.</p>{% endif %}
+  {% if post.last_error %}<p class="notice {{ 'error' if post.status == 'FAILED' or post.outcome_unknown }}">{{ post.last_error }}</p>{% endif %}
+  <dl class="meta">
+    <dt>Agendado para</dt><dd>{{ local(post.scheduled_at) }}</dd>
+    <dt>Modo</dt><dd>{{ MODES[post.publishing_mode] }}</dd>
+    {% if post.published_at %}<dt>Publicado em</dt><dd>{{ local(post.published_at) }}</dd>{% endif %}
+    {% if post.manual_done_at %}<dt>Informado por você em</dt><dd>{{ local(post.manual_done_at) }}</dd>{% endif %}
+    {% if post.privacy_level %}<dt>Quem pode ver</dt><dd>{{ PRIVACY.get(post.privacy_level, post.privacy_level) }}</dd>
+    <dt>Permitido</dt><dd>{% set ok = [] %}{% if not post.disable_comment %}{% set _ = ok.append('comentários') %}{% endif %}{% if not post.disable_duet %}{% set _ = ok.append('Duet') %}{% endif %}{% if not post.disable_stitch %}{% set _ = ok.append('Stitch') %}{% endif %}{{ ok|join(', ') or 'nenhuma interação' }}</dd>{% endif %}
+    <dt>Tentativas</dt><dd>{{ post.attempts }}</dd>
+    {% if post.next_attempt_at and post.status == 'RETRY_PENDING' %}<dt>Próxima tentativa</dt><dd>{{ local(post.next_attempt_at) }}</dd>{% endif %}
+    {% if post.publish_id %}<dt>Publish ID</dt><dd><code>{{ post.publish_id }}</code></dd>{% endif %}
+  </dl>
+  <h3>Eventos</h3>
+  <ol class="log">{% for l in post.logs %}<li><time>{{ local(l.created_at, '%d/%m %H:%M:%S') }}</time><span>{{ l.message or l.event }}{% if l.details.alteracoes %}<details><summary>Ver alterações</summary>{% for k, c in l.details.alteracoes.items() %}<small><b>{{ k }}</b>: {{ c.antes }} → {{ c.depois }}</small>{% endfor %}</details>{% endif %}</span></li>{% endfor %}</ol>
+</section>

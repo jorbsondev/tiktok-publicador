@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Entrar{% endblock %}
+{% block content %}
+<form class="card login" method="post" action="/login">
+  <h1>TikTok Publisher</h1>
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <label>Usuário <input name="username" autocomplete="username" required autofocus></label>
+  <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="btn primary">Entrar</button>
+</form>
+{% endblock %}

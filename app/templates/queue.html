@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Fila de publicação{% endblock %}
+{% block content %}
+<div class="head"><h1>Fila de publicação</h1><a class="btn primary" href="/posts/new">Novo agendamento</a></div>
+<div hx-get="/queue" hx-trigger="every 20s">{% include "components/queue_table.html" %}</div>
+<p class="muted">Horários em {{ tz }}.</p>
+{% endblock %}

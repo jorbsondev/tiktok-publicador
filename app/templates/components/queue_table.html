@@ -1,0 +1,16 @@
+{% import "components/macros.html" as m %}
+{% if posts %}<ol class="queue">{% for p in posts %}
+<li class="card slot">
+  <div class="when">{% if p.scheduled_at %}<b class="time">{{ local(p.scheduled_at, '%H:%M') }}</b><span>{{ local(p.scheduled_at, '%d/%m/%Y') }}</span>{% else %}<span>Sem data</span>{% endif %}</div>
+  {{ m.thumb(p.video) }}
+  <div class="what"><a href="/posts/{{ p.id }}"><strong>{{ p.title or 'Sem título' }}</strong></a><small>{{ p.video.filename }}</small>
+    <p class="cap">{{ p.caption or 'Sem legenda' }}</p>{% if p.hashtags %}<small class="tags">{{ p.hashtags|join(' ') }}</small>{% endif %}</div>
+  <div class="state">{{ m.status(p) }}<small>{{ MODES[p.publishing_mode] }}</small></div>
+  <div class="row acts">
+    {% if p.status == 'SCHEDULED' %}{% for dir, label, sign in [('up', 'Antecipar', '↑'), ('down', 'Adiar', '↓')] %}
+    <form method="post" action="/posts/{{ p.id }}/move"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="direction" value="{{ dir }}"><button class="btn small" aria-label="{{ label }}: trocar horário com a publicação vizinha" title="{{ label }}">{{ sign }}</button></form>{% endfor %}{% endif %}
+    {% if p.status in EDITABLE and not p.outcome_unknown %}<a class="btn small" href="/posts/{{ p.id }}/edit">Editar</a>
+    {{ m.act(p, 'cancel', 'Cancelar', csrf, 'small danger', 'Cancelar esta publicação?', '/queue') }}{% else %}<a class="btn small" href="/posts/{{ p.id }}">Detalhes</a>{% endif %}
+  </div>
+</li>{% endfor %}</ol>
+{% else %}<div class="empty"><h2>A fila está vazia</h2><p>Agende um vídeo ou salve um rascunho para vê-lo aqui.</p></div>{% endif %}
